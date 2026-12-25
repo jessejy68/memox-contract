@@ -9,7 +9,7 @@ pragma solidity ^0.8.23;
  * 功能列表：
  * - 创建代币（含归属计划）
  * - 买入/卖出代币
- * - PancakeSwap 流动性操作
+ * - DEX 流动性操作
  * - 查询代币和归属信息
  * - 配置更新和权限管理
  *
@@ -44,11 +44,11 @@ import {MemeVesting} from "../src/MemeVesting.sol";
 import {DeployConfig} from "./DeployConfig.s.sol";
 import {Deployer} from "./Deployer.sol";
 import {IMemeCore} from "../src/interfaces/IMemeCore.sol";
-import {IPancakeFactory} from "../src/interfaces/IPancakeFactory.sol";
-import {IPancakeRouter02} from "../src/interfaces/IPancakeRouter02.sol";
+import {IDEXFactory} from "../src/interfaces/IDEXFactory.sol";
+import {IDEXRouter02} from "../src/interfaces/IDEXRouter02.sol";
 import {IVestingParams} from "../src/interfaces/IVestingParams.sol";
 import {IMemeVesting} from "../src/interfaces/IMemeVesting.sol";
-import {IPancakePair} from"../test/mocks/IPancakePair.sol";
+import {IDEXPair} from"../test/mocks/IDEXPair.sol";
 
 contract TestCall is Deployer {
     // ============ 配置和合约实例 ============
@@ -68,7 +68,7 @@ contract TestCall is Deployer {
     function setUp() public override {
         // ===== 选择测试网络（取消注释对应行）=====
 //        projectName = "sepolia/";           // Sepolia 主网
-//        projectName = "bnb_test/";      // Sepolia 测试网
+//        projectName = "base_sepolia/";  // Base Sepolia 测试网
         projectName = "base_sepolia/";   // Base Sepolia 测试网
 
         // ===== 选择环境 =====
@@ -118,10 +118,10 @@ contract TestCall is Deployer {
 //        uint256 ethAmount = 0.001 ether;
 //        uint256 tokenAmount = 100000 ether;
 //        buyTokens(tokenAddress, ethAmount);                              // 联合曲线买入
-//        addLiquidityToPancakeSwapV2(tokenAddress, tokenAmount, ethAmount); // 添加流动性
-//        buyTokenOnPancake(tokenAddress, ethAmount);                       // DEX 买入
-//        sellTokenOnPancake(tokenAddress, tokenAmount);                    // DEX 卖出
-//        removeLiquidityFromPancake(0x7f0f99734568fe91BB1B53459caD73239B5Fd4f4); // 移除流动性
+//        addLiquidityToDEXV2(tokenAddress, tokenAmount, ethAmount); // 添加流动性
+//        buyTokenOnDEX(tokenAddress, ethAmount);                       // DEX 买入
+//        sellTokenOnDEX(tokenAddress, tokenAmount);                    // DEX 卖出
+//        removeLiquidityFromDEX(0x7f0f99734568fe91BB1B53459caD73239B5Fd4f4); // 移除流动性
 
         // ===== 查询操作 =====
 //        address tokenAddress = 0xa229d6D023EeC571B6DDe707DF64F609af524a4D;
@@ -336,7 +336,7 @@ contract TestCall is Deployer {
         params.requestId = keccak256(abi.encodePacked("Test", block.timestamp, deployer));  // 请求ID
         params.nonce = 1;                         // nonce
         params.initialBuyPercentage = 900;        // 初始买入 9%
-        params.marginEth = 1 ether;               // 保证金 1 BNB
+        params.marginEth = 1 ether;               // 保证金 1 ETH
         params.marginTime = 0;                    // 保证金锁定时间
         params.vestingAllocations = vestingAllocations;  // 归属计划
 
@@ -391,19 +391,19 @@ contract TestCall is Deployer {
         );
     }
 
-    // ==================== PancakeSwap 操作函数 ====================
+    // ==================== DEX 操作函数 ====================
 
     /**
-     * @notice 添加流动性到 PancakeSwap V2
+     * @notice 添加流动性到 DEX V2
      * @param tokenAddress 代币地址
      * @param tokenAmount 代币数量
      * @param ethAmount ETH 数量
      */
-    function addLiquidityToPancakeSwapV2(address tokenAddress, uint256 tokenAmount, uint256 ethAmount) public {
+    function addLiquidityToDEXV2(address tokenAddress, uint256 tokenAmount, uint256 ethAmount) public {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address liquidityProvider = vm.addr(deployerPrivateKey);
 
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         IERC20 token = IERC20(tokenAddress);
 
         // 检查代币余额
@@ -415,7 +415,7 @@ contract TestCall is Deployer {
 
         // 设置滑点保护（5%）
         uint256 minTokenAmount = tokenAmount * 95 / 100;
-        uint256 minBNBAmount = ethAmount * 95 / 100;
+        uint256 minETHAmount = ethAmount * 95 / 100;
         uint256 deadline = block.timestamp + 300;
 
         // 添加流动性
@@ -423,33 +423,33 @@ contract TestCall is Deployer {
             tokenAddress,
             tokenAmount,
             minTokenAmount,
-            minBNBAmount,
+            minETHAmount,
             deadline,
             false
         );
 
         console.log("Tokens added:", amountToken / 1e18);
-        console.log("BNB added:", amountETH / 1e18);
+        console.log("ETH added:", amountETH / 1e18);
         console.log("LP tokens received:", liquidity / 1e18);
     }
 
     /**
-     * @notice 从 PancakeSwap 移除流动性
+     * @notice 从 DEX 移除流动性
      * @param tokenAddress 代币地址
      */
-    function removeLiquidityFromPancake(address tokenAddress) public {
+    function removeLiquidityFromDEX(address tokenAddress) public {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address liquidityProvider = vm.addr(deployerPrivateKey);
 
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
 
         // 获取交易对地址
-        address pairAddress = IPancakeFactory(router.factory()).getPair(tokenAddress, weth);
+        address pairAddress = IDEXFactory(router.factory()).getPair(tokenAddress, weth);
         require(pairAddress != address(0), "Pair does not exist");
         
         // 检查 LP 代币余额
-        IPancakePair pair = IPancakePair(pairAddress);
+        IDEXPair pair = IDEXPair(pairAddress);
         uint256 lpBalance = pair.balanceOf(liquidityProvider);
         require(lpBalance > 0, "No LP tokens to remove");
         
@@ -463,25 +463,25 @@ contract TestCall is Deployer {
             tokenAddress,
             lpBalance,
             0,  // minTokenAmount
-            0,  // minBNBAmount
+            0,  // minETHAmount
             liquidityProvider,
             deadline
         );
         
         console.log("Tokens received:", amountToken);
-        console.log("BNB received:", amountETH);
+        console.log("ETH received:", amountETH);
     }
 
     /**
-     * @notice 在 PancakeSwap 买入代币
+     * @notice 在 DEX 买入代币
      * @param tokenAddress 代币地址
      * @param ethAmount 支付的 ETH 数量
      */
-    function buyTokenOnPancake(address tokenAddress, uint256 ethAmount) public {
+    function buyTokenOnDEX(address tokenAddress, uint256 ethAmount) public {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address buyer = vm.addr(deployerPrivateKey);
 
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
 
         // 构建交易路径
@@ -514,15 +514,15 @@ contract TestCall is Deployer {
     }
 
     /**
-     * @notice 在 PancakeSwap 卖出代币
+     * @notice 在 DEX 卖出代币
      * @param tokenAddress 代币地址
      * @param tokenAmount 卖出的代币数量
      */
-    function sellTokenOnPancake(address tokenAddress, uint256 tokenAmount) public {
+    function sellTokenOnDEX(address tokenAddress, uint256 tokenAmount) public {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address seller = vm.addr(deployerPrivateKey);
 
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
 
         IERC20 token = IERC20(tokenAddress);
@@ -541,12 +541,12 @@ contract TestCall is Deployer {
 
         // 预估可获得的 ETH 数量
         uint256[] memory amountsOut = router.getAmountsOut(tokenAmount, path);
-        uint256 expectedBNBAmount = amountsOut[1];
+        uint256 expectedNativeAmount = amountsOut[1];
 
-        console.log("Expected ETH to receive:", expectedBNBAmount / 1e18, "BNB");
+        console.log("Expected ETH to receive:", expectedNativeAmount / 1e18, "ETH");
 
         // 设置滑点保护（1%）
-        uint256 minBNBAmount = expectedBNBAmount * 99 / 100;
+        uint256 minETHAmount = expectedNativeAmount * 99 / 100;
         uint256 deadline = block.timestamp + 300;
 
         uint256 initialETHBalance = seller.balance;
@@ -554,17 +554,17 @@ contract TestCall is Deployer {
         // 执行卖出
         router.swapExactTokensForETH(
             tokenAmount,
-            minBNBAmount,
+            minETHAmount,
             path,
             seller,
             deadline
         );
 
-        // 计算实际收到的 BNB
-        uint256 finalBNBBalance = seller.balance;
-        uint256 ethReceived = finalBNBBalance - initialETHBalance;
+        // 计算实际收到的 ETH
+        uint256 finalETHBalance = seller.balance;
+        uint256 ethReceived = finalETHBalance - initialETHBalance;
 
-        console.log("BNB received:", ethReceived / 1e18, "BNB");
+        console.log("ETH received:", ethReceived / 1e18, "ETH");
     }
 
     // ==================== 价格查询函数 ====================
@@ -574,17 +574,17 @@ contract TestCall is Deployer {
      * @param tokenAddress 代币地址
      */
     function getTokenPriceInfo(address tokenAddress) public view {
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
         address factoryAddr = router.factory();
-        address pairAddress = IPancakeFactory(factoryAddr).getPair(tokenAddress, weth);
+        address pairAddress = IDEXFactory(factoryAddr).getPair(tokenAddress, weth);
 
         if (pairAddress == address(0)) {
             console.log("Trading pair does not exist");
             return;
         }
 
-        IPancakePair pair = IPancakePair(pairAddress);
+        IDEXPair pair = IDEXPair(pairAddress);
         (uint112 reserve0, uint112 reserve1,) = pair.getReserves();
 
         address token0 = pair.token0();
@@ -600,14 +600,14 @@ contract TestCall is Deployer {
             wethReserve = reserve0;
         }
 
-        // 计算价格：1 代币 = ? BNB
+        // 计算价格：1 代币 = ? ETH
         uint256 priceInETH = (wethReserve * 1e18) / tokenReserve;
 
         console.log("Token address:", tokenAddress);
         console.log("Token reserve:", tokenReserve / 1e18);
         console.log("WETH reserve:", wethReserve / 1e18);
-        console.log("Price (1 Token):", priceInETH, "wei BNB");
-        console.log("Price (1 Token):", priceInETH / 1e14, "e-4 BNB");
+        console.log("Price (1 Token):", priceInETH, "wei ETH");
+        console.log("Price (1 Token):", priceInETH / 1e14, "e-4 ETH");
     }
 
     /**
@@ -615,17 +615,17 @@ contract TestCall is Deployer {
      * @param tokenAddress 代币地址
      */
     function getTradingPairInfo(address tokenAddress) public view {
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
         address factoryAddr = router.factory();
-        address pairAddress = IPancakeFactory(factoryAddr).getPair(tokenAddress, weth);
+        address pairAddress = IDEXFactory(factoryAddr).getPair(tokenAddress, weth);
 
         if (pairAddress == address(0)) {
             console.log("Trading pair does not exist");
             return;
         }
 
-        IPancakePair pair = IPancakePair(pairAddress);
+        IDEXPair pair = IDEXPair(pairAddress);
 
         console.log("Pair address:", pairAddress);
         console.log("Token0:", pair.token0());
@@ -638,17 +638,17 @@ contract TestCall is Deployer {
      * @param tokenAddress 代币地址
      */
     function getPairInfo(address tokenAddress) public view {
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
         address factoryAddr = router.factory();
-        address pairAddress = IPancakeFactory(factoryAddr).getPair(tokenAddress, weth);
+        address pairAddress = IDEXFactory(factoryAddr).getPair(tokenAddress, weth);
 
         if (pairAddress == address(0)) {
             console.log("Pair does not exist yet");
             return;
         }
         
-        IPancakePair pair = IPancakePair(pairAddress);
+        IDEXPair pair = IDEXPair(pairAddress);
         (uint112 reserve0, uint112 reserve1,) = pair.getReserves();
         
         console.log("Pair address:", pairAddress);
@@ -666,16 +666,16 @@ contract TestCall is Deployer {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address user = vm.addr(deployerPrivateKey);
         
-        IPancakeRouter02 router = IPancakeRouter02(cfg.Router());
+        IDEXRouter02 router = IDEXRouter02(cfg.Router());
         address weth = router.WETH();
-        address pairAddress = IPancakeFactory(router.factory()).getPair(tokenAddress, weth);
+        address pairAddress = IDEXFactory(router.factory()).getPair(tokenAddress, weth);
         
         if (pairAddress == address(0)) {
             console.log("No LP tokens - pair does not exist");
             return;
         }
         
-        IPancakePair pair = IPancakePair(pairAddress);
+        IDEXPair pair = IDEXPair(pairAddress);
         uint256 balance = pair.balanceOf(user);
         console.log("LP token balance:", balance / 1e18);
     }

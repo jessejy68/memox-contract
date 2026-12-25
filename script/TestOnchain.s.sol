@@ -31,7 +31,7 @@ contract TestOnchain is Script {
         console.log("   MEMOX Onchain Tests");
         console.log("==============================================");
         console.log("Tester:", deployer);
-        console.log("Balance:", deployer.balance / 1e18, "BNB");
+        console.log("Balance:", deployer.balance / 1e18, "ETH");
         console.log("");
 
         vm.startBroadcast(deployerPrivateKey);
@@ -47,7 +47,7 @@ contract TestOnchain is Script {
         console.log("Test 2: Buying tokens...");
         uint256 buyAmount = 0.01 ether;
         uint256 tokensBought = buyTokens(token1, buyAmount, deployer);
-        console.log("   Paid:", buyAmount / 1e18, "BNB");
+        console.log("   Paid:", buyAmount / 1e18, "ETH");
         console.log("   Received:", tokensBought / 1e18, "tokens");
         console.log("   Test 2 PASSED!");
         console.log("");
@@ -205,7 +205,7 @@ contract TestOnchain is Script {
         bytes memory signature = abi.encodePacked(r, s, v);
 
         uint256 creationFee = core.creationFee();
-        // 需要支付初始买入的 BNB
+        // 需要支付初始买入的 ETH
         (uint256 initialETH, ) = core.calculateInitialBuyETH(
             params.totalSupply,
             params.virtualETHReserve,

@@ -33,7 +33,7 @@ import "../src/MemeToken.sol";
 import "../src/interfaces/IMemeCore.sol";
 import "../src/interfaces/IMemeVesting.sol";
 import "../src/interfaces/IVestingParams.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract VestingTest is Test {
@@ -72,9 +72,9 @@ contract VestingTest is Test {
 
         vm.startPrank(admin);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
         // Deploy Helper
-        helper = new MemeHelper(admin, address(router), address(weth));
+        helper = new MemeHelper(admin, address(router), address(weth), bytes32(0));
 
         // Deploy Factory
         factory = new MemeFactory(admin);
@@ -926,7 +926,7 @@ contract VestingTest is Test {
             params.nonce
         );
 
-        // Simulate trading to collect BNB
+        // Simulate trading to collect ETH
         address buyer = makeAddr("buyer");
         vm.deal(buyer, 10 ether);
 
@@ -1008,7 +1008,7 @@ contract VestingTest is Test {
             // For standard pool: 0.3 ETH / 800M tokens = 0.375e-9 ETH per token
             // Convert to USD equivalent or compare relative values
             if (i == 0) {
-                assertApproxEqAbs(calculatedPrice, 375000000, 1000, "Standard pool price should be ~0.375e-9 BNB/token");
+                assertApproxEqAbs(calculatedPrice, 375000000, 1000, "Standard pool price should be ~0.375e-9 ETH/token");
             }
         }
     }
@@ -1050,7 +1050,7 @@ contract VestingTest is Test {
             params.nonce
         );
 
-        // Simulate trading to collect BNB
+        // Simulate trading to collect ETH
         address buyer = makeAddr("buyer");
         vm.deal(buyer, 10 ether);
 

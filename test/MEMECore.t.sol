@@ -21,7 +21,7 @@ import "../src/MemeHelper.sol";
 import "../src/MemeVesting.sol";
 import "../src/MemeToken.sol";
 import "../src/interfaces/IVestingParams.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract MemeCoreTest is Test {
@@ -44,10 +44,10 @@ contract MemeCoreTest is Test {
     function setUp() public {
         signer = vm.addr(signerPk);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
 
         factory = new MemeFactory(admin);
-        helper = new MemeHelper(admin, address(router), address(weth));
+        helper = new MemeHelper(admin, address(router), address(weth), bytes32(0));
         MemeCore impl = new MemeCore();
         bytes memory initData = abi.encodeWithSelector(
             MemeCore.initialize.selector,

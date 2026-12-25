@@ -4,12 +4,12 @@ pragma solidity =0.8.20;
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /// @title UniswapV2Factory
-/// @notice 简化版 Uniswap V2 Factory，兼容 PancakeSwap V2 接口
+/// @notice 简化版 Uniswap V2 Factory，兼容 DEX V2 接口
 contract UniswapV2Factory {
     address public feeTo;
     address public immutable owner;
 
-    // PancakeSwap V2 Pair INIT_CODE_HASH
+    // DEX V2 Pair INIT_CODE_HASH
     bytes32 public immutable INIT_CODE_HASH = 0xd0d4c4cd0848c93cb4fd1f498d7013ee6bfb25783ea21593d5834f5d250ece66;
 
     mapping(address => mapping(address => address)) public getPair;
@@ -65,7 +65,7 @@ contract UniswapV2Factory {
 }
 
 /// @title UniswapV2Pair
-/// @notice 简化版交易对合约，兼容 PancakeSwap V2
+/// @notice 简化版交易对合约，兼容 DEX V2
 contract UniswapV2Pair {
     address public token0;
     address public token1;

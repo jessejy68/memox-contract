@@ -18,7 +18,7 @@ pragma solidity ^0.8.20;
  * 初始买入业务流程：
  * - 创建者在创建代币时可以指定 initialBuyPercentage（0-9990，精度万分之一）
  * - 系统根据联合曲线计算所需 ETH 数量
- * - 创建者需支付：创建费 + 初始买入BNB + 预购手续费
+ * - 创建者需支付：创建费 + 初始买入ETH + 预购手续费
  * - 代币直接分配给创建者（可选配合归属计划锁仓）
  */
 import "forge-std/Test.sol";
@@ -28,7 +28,7 @@ import "../src/MemeHelper.sol";
 import "../src/interfaces/IMemeCore.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract InitialBuyTest is Test {
@@ -46,11 +46,11 @@ contract InitialBuyTest is Test {
     function setUp() public {
         vm.startPrank(deployer);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
         // Deploy contracts
         factory = new MemeFactory(deployer);
 
-        helper = new MemeHelper(deployer, address(router), address(weth));
+        helper = new MemeHelper(deployer, address(router), address(weth), bytes32(0));
 
         // Deploy Core with proxy
         MemeCore coreImpl = new MemeCore();
@@ -142,14 +142,14 @@ contract InitialBuyTest is Test {
         uint256 k = params.virtualETHReserve * params.virtualTokenReserve;
         uint256 newTokenReserve = params.virtualTokenReserve - expectedTokens;
         uint256 newETHReserve = k / newTokenReserve;
-        uint256 expectedBNB = newETHReserve - params.virtualETHReserve;
+        uint256 expectedNative = newETHReserve - params.virtualETHReserve;
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPrivateKey, messageHash);
         bytes memory signature = abi.encodePacked(r, s, v);
 
-        uint256 totalPayment = core.creationFee() + expectedBNB + (expectedBNB * core.preBuyFeeRate() / 10000);
+        uint256 totalPayment = core.creationFee() + expectedNative + (expectedNative * core.preBuyFeeRate() / 10000);
         vm.deal(creator, 10 ether);
 
         vm.prank(creator);
@@ -184,14 +184,14 @@ contract InitialBuyTest is Test {
         uint256 k = params.virtualETHReserve * params.virtualTokenReserve;
         uint256 newTokenReserve = params.virtualTokenReserve - expectedTokens;
         uint256 newETHReserve = k / newTokenReserve;
-        uint256 expectedBNB = newETHReserve - params.virtualETHReserve;
+        uint256 expectedNative = newETHReserve - params.virtualETHReserve;
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPrivateKey, messageHash);
         bytes memory signature = abi.encodePacked(r, s, v);
 
-        uint256 totalPayment = core.creationFee() + expectedBNB + (expectedBNB * core.preBuyFeeRate() / 10000);
+        uint256 totalPayment = core.creationFee() + expectedNative + (expectedNative * core.preBuyFeeRate() / 10000);
         vm.deal(creator, 10000 ether);  // Large amount for 99.9% buy
 
         vm.prank(creator);
@@ -296,8 +296,8 @@ contract InitialBuyTest is Test {
         uint256 k = params.virtualETHReserve * params.virtualTokenReserve;
         uint256 newTokenReserve = params.virtualTokenReserve - expectedTokens;
         uint256 newETHReserve = k / newTokenReserve;
-        uint256 expectedBNB = newETHReserve - params.virtualETHReserve;
-        uint256 totalRequired = core.creationFee() + expectedBNB + (expectedBNB * core.preBuyFeeRate()) / 10000;
+        uint256 expectedNative = newETHReserve - params.virtualETHReserve;
+        uint256 totalRequired = core.creationFee() + expectedNative + (expectedNative * core.preBuyFeeRate()) / 10000;
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
@@ -340,14 +340,14 @@ contract InitialBuyTest is Test {
         });
 
         // Calculate expected amounts in a separate function to avoid stack too deep
-        (uint256 expectedTokens, uint256 expectedBNB) = _calculateExpectedAmounts(params);
+        (uint256 expectedTokens, uint256 expectedNative) = _calculateExpectedAmounts(params);
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPrivateKey, messageHash);
         bytes memory signature = abi.encodePacked(r, s, v);
 
-        uint256 totalPayment = core.creationFee() + expectedBNB + (expectedBNB * core.preBuyFeeRate()) / 10000;
+        uint256 totalPayment = core.creationFee() + expectedNative + (expectedNative * core.preBuyFeeRate()) / 10000;
         vm.deal(creator, totalPayment);
 
         // We'll verify events were emitted (without checking exact token address to avoid stack too deep)
@@ -360,12 +360,12 @@ contract InitialBuyTest is Test {
     function _calculateExpectedAmounts(IMemeCore.CreateTokenParams memory params)
     internal
     pure
-    returns (uint256 expectedTokens, uint256 expectedBNB)
+    returns (uint256 expectedTokens, uint256 expectedNative)
     {
         expectedTokens = (params.totalSupply * params.initialBuyPercentage) / 10000;
         uint256 k = params.virtualETHReserve * params.virtualTokenReserve;
         uint256 newTokenReserve = params.virtualTokenReserve - expectedTokens;
         uint256 newETHReserve = k / newTokenReserve;
-        expectedBNB = newETHReserve - params.virtualETHReserve;
+        expectedNative = newETHReserve - params.virtualETHReserve;
     }
 }

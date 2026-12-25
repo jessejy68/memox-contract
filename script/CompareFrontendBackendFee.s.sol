@@ -76,12 +76,12 @@ contract CompareFrontendBackendFee is Script {
         uint256 virtualETHReserve,
         uint256 virtualTokenReserve,
         uint256 percentageBP
-    ) external pure returns (uint256 tokensOut, uint256 bnbRequired, uint256 newETHReserve, uint256 newTokenReserve) {
+    ) external pure returns (uint256 tokensOut, uint256 nativeRequired, uint256 newETHReserve, uint256 newTokenReserve) {
         tokensOut = (totalSupply * percentageBP) / 10000;
         uint256 k = virtualETHReserve * virtualTokenReserve;
         newTokenReserve = virtualTokenReserve - tokensOut;
         newETHReserve = k / newTokenReserve;
-        bnbRequired = newETHReserve - virtualETHReserve;
+        nativeRequired = newETHReserve - virtualETHReserve;
     }
 }
 

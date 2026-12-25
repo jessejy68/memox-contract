@@ -2,15 +2,15 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IPancakePair} from "./IPancakePair.sol";
+import {IDEXPair} from "./IDEXPair.sol";
 import {MockWETH} from "./MockWETH.sol";
 
 /**
- * @title MockPancakeRouter
- * @dev A mock implementation of the PancakeSwap Router for testing purposes.
+ * @title MockDEXRouter
+ * @dev A mock implementation of the DEX Router for testing purposes.
  *      Allows setting desired return values and tracking function calls.
  */
-contract MockPancakeRouter {
+contract MockDEXRouter {
     // Public state variables to track the last call arguments
     address public lastToken;
     uint256 public lastAmountTokenDesired;
@@ -39,7 +39,7 @@ contract MockPancakeRouter {
     );
 
     constructor(address _weth) {
-        factory = address(new MockPancakeFactory());
+        factory = address(new MockDEXFactory());
         WETH = _weth;
         // Set some sensible default return values
         mockAmountToken = 1000e18;
@@ -75,7 +75,7 @@ contract MockPancakeRouter {
      */
     /**
      * @dev Mock implementation of addLiquidityETH.
-     *      Matches IPancakeRouter02 interface (no `to` param, uses optOutUserShare).
+     *      Matches IDEXRouter02 interface (no `to` param, uses optOutUserShare).
      */
     function addLiquidityETH(
         address token,
@@ -94,9 +94,9 @@ contract MockPancakeRouter {
     )
     {
         // Check if we should revert this call
-        require(!shouldRevert, "MockPancakeRouter: Forced revert");
-        require(deadline >= block.timestamp, "MockPancakeRouter: Expired");
-        require(msg.value > 0, "MockPancakeRouter: No ETH sent");
+        require(!shouldRevert, "MockDEXRouter: Forced revert");
+        require(deadline >= block.timestamp, "MockDEXRouter: Expired");
+        require(msg.value > 0, "MockDEXRouter: No ETH sent");
 
         // Record the call parameters
         lastToken = token;
@@ -144,7 +144,7 @@ contract MockPancakeRouter {
     receive() external payable {}
 }
 
-contract MockPancakeFactory {
+contract MockDEXFactory {
     // Public state variables to track calls
     address public lastTokenA;
     address public lastTokenB;
@@ -219,7 +219,7 @@ contract MockPancakeFactory {
      *      Now creates pair using CREATE2 address calculation.
      */
     function createPair(address tokenA, address tokenB) external returns (address pair) {
-        require(!shouldRevertOnCreate, "MockPancakeFactory: Forced revert on createPair");
+        require(!shouldRevertOnCreate, "MockDEXFactory: Forced revert on createPair");
 
         // Record call parameters
         lastTokenA = tokenA;
@@ -300,8 +300,8 @@ contract MockPancakeFactory {
      */
     function _sortTokens(address tokenA, address tokenB) internal pure returns (address token0, address token1) {
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
-        require(token0 != address(0), "MockPancakeFactory: ZERO_ADDRESS");
-        require(token0 != token1, "MockPancakeFactory: IDENTICAL_ADDRESSES");
+        require(token0 != address(0), "MockDEXFactory: ZERO_ADDRESS");
+        require(token0 != token1, "MockDEXFactory: IDENTICAL_ADDRESSES");
     }
 
     /**

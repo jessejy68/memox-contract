@@ -13,9 +13,9 @@ contract MockWETH is ERC20 {
     event Withdrawal(address indexed src, uint256 wad);
 
     /**
-     * @dev Constructor that initializes the token with the name "Wrapped BNB" and symbol "WETH".
+     * @dev Constructor that initializes the token with the name "Wrapped ETH" and symbol "WETH".
      */
-    constructor() ERC20("Wrapped BNB", "WETH") {
+    constructor() ERC20("Wrapped ETH", "WETH") {
         // Optionally mint some initial tokens to the deployer for testing
         // _mint(msg.sender, 1000000 * 10**18);
     }

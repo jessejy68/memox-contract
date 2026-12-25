@@ -27,7 +27,7 @@ import "../src/MemeHelper.sol";
 import "../src/MemeToken.sol";
 import "../src/interfaces/IMemeCore.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract MarginDepositTest is Test {
@@ -49,10 +49,10 @@ contract MarginDepositTest is Test {
         // Setup signer from private key
         signer = vm.addr(signerPrivateKey);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
         // Deploy implementations
         factory = new MemeFactory(admin);
-        helper = new MemeHelper(admin, address(router), address(weth));
+        helper = new MemeHelper(admin, address(router), address(weth), bytes32(0));
         coreImpl = new MemeCore();
 
         // Deploy proxy

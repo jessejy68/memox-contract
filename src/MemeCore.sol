@@ -750,6 +750,11 @@ contract MemeCore is IMemeCore, Initializable, UUPSUpgradeable, AccessControlUpg
         TokenInfo storage info = tokenInfo[token];
         BondingCurveParams storage curve = bondingCurve[token];
 
+        // 只允许交易中/待毕业状态调用，防止重复毕业/重复添加流动性
+        if (info.status != TokenStatus.TRADING && info.status != TokenStatus.PENDING_GRADUATION) {
+            revert InvalidStatus();
+        }
+
         // 1. 读取数据
         uint256 collectedETH = curve.collectedETH;
         uint256 remainingTokens = curve.availableTokens;

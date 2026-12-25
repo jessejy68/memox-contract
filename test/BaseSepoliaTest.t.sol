@@ -9,10 +9,10 @@ import "../src/MemeHelper.sol";
 import "../src/MemeVesting.sol";
 import "../src/MemeToken.sol";
 import "../src/interfaces/IMemeCore.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 
 contract BaseSepoliaTest is Test {
-    address constant PANCAKE_V2_ROUTER = 0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870;
+    address constant V2_ROUTER = 0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870;
     address constant WETH = 0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9;
 
     uint256 constant SIGNER_PRIVATE_KEY = 0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef;
@@ -47,7 +47,7 @@ contract BaseSepoliaTest is Test {
 
         vm.startPrank(admin);
         factory = new MemeFactory(admin);
-        helper = new MemeHelper(admin, PANCAKE_V2_ROUTER, WETH);
+        helper = new MemeHelper(admin, V2_ROUTER, WETH, bytes32(0));
 
         coreImpl = new MemeCore();
         bytes memory coreInitData = abi.encodeWithSelector(
@@ -164,13 +164,13 @@ contract BaseSepoliaTest is Test {
 
         uint256 tokensToBuy = curve.availableTokens - 9 ether;
 
-        uint256 bnbNeeded = _calculateBNBNeededForTokens(createdToken, tokensToBuy);
+        uint256 nativeNeeded = _calculateNativeNeededForTokens(createdToken, tokensToBuy);
 
-        uint256 expectedTokens = helper.calculateTokenAmountOut(bnbNeeded, curve);
+        uint256 expectedTokens = helper.calculateTokenAmountOut(nativeNeeded, curve);
         uint256 minTokens = expectedTokens * 95 / 100;
 
         vm.prank(user);
-        core.buy{value: bnbNeeded}(createdToken, minTokens, block.timestamp + 3600);
+        core.buy{value: nativeNeeded}(createdToken, minTokens, block.timestamp + 3600);
 
         vm.startPrank(admin);
         core.graduateToken(createdToken);
@@ -180,7 +180,7 @@ contract BaseSepoliaTest is Test {
         assert(uint(info.status) == uint(IMemeCore.TokenStatus.GRADUATED));
     }
 
-    function _calculateBNBNeededForTokens(address token, uint256 tokenAmount) internal view returns (uint256) {
+    function _calculateNativeNeededForTokens(address token, uint256 tokenAmount) internal view returns (uint256) {
         IMemeCore.BondingCurveParams memory curve = core.getBondingCurve(token);
         require(tokenAmount < curve.virtualTokenReserve, "Too many tokens");
         uint256 newTokenReserve = curve.virtualTokenReserve - tokenAmount;

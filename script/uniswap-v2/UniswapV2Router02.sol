@@ -25,7 +25,7 @@ interface IWETH {
 }
 
 /// @title UniswapV2Router02
-/// @notice 简化版 Uniswap V2 Router，兼容 PancakeSwap V2 接口
+/// @notice 简化版 Uniswap V2 Router，兼容 DEX V2 接口
 contract UniswapV2Router02 {
     using SafeERC20 for IERC20;
 
@@ -50,7 +50,7 @@ contract UniswapV2Router02 {
     }
 
     /**
-     * @notice 添加流动性（兼容 PancakeSwap V2 接口）
+     * @notice 添加流动性（兼容 DEX V2 接口）
      * @param token 代币地址
      * @param amountTokenDesired 期望代币数量
      * @param amountTokenMin 最小代币数量
@@ -108,7 +108,7 @@ contract UniswapV2Router02 {
     }
 
     /**
-     * @notice 移除流动性（兼容 PancakeSwap V2 接口）
+     * @notice 移除流动性（兼容 DEX V2 接口）
      */
     function removeLiquidityETH(
         address token,
@@ -169,7 +169,7 @@ contract UniswapV2Router02 {
     }
 
     /**
-     * @notice 交换 ETH 为代币（兼容 PancakeSwap V2）
+     * @notice 交换 ETH 为代币（兼容 DEX V2）
      */
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint256 amountOutMin,
@@ -184,7 +184,7 @@ contract UniswapV2Router02 {
     }
 
     /**
-     * @notice 交换代币为 ETH（兼容 PancakeSwap V2）
+     * @notice 交换代币为 ETH（兼容 DEX V2）
      */
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint256 amountIn,
@@ -202,7 +202,7 @@ contract UniswapV2Router02 {
     }
 
     /**
-     * @notice 交换代币（兼容 PancakeSwap V2）
+     * @notice 交换代币（兼容 DEX V2）
      */
     function swapExactTokensForTokens(
         uint256 amountIn,

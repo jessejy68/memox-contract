@@ -8,10 +8,10 @@ pragma solidity ^0.8.20;
  *
  * 联合曲线计算公式：
  * - k = virtualETHReserve * virtualTokenReserve (恒定乘积)
- * - 买入 tokenAmount 代币需要的 BNB：
+ * - 买入 tokenAmount 代币需要的 ETH：
  *   newTokenReserve = virtualTokenReserve - tokenAmount
  *   newETHReserve = k / newTokenReserve
- *   bnbRequired = newETHReserve - virtualETHReserve
+ *   nativeRequired = newETHReserve - virtualETHReserve
  *
  * 测试覆盖场景：
  * 1. 0% 初始买入 - 应返回0
@@ -28,7 +28,7 @@ import "../src/MemeCore.sol";
 import "../src/MemeFactory.sol";
 import "../src/MemeHelper.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract CalculateInitialBuyTest is Test {
@@ -36,10 +36,10 @@ contract CalculateInitialBuyTest is Test {
 
     function setUp() public {
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
         // Deploy minimal setup for testing the calculation function
         MemeFactory factory = new MemeFactory(address(this));
-        MemeHelper helper = new MemeHelper(address(this), address(router), address(weth));
+        MemeHelper helper = new MemeHelper(address(this), address(router), address(weth), bytes32(0));
 
         MemeCore coreImpl = new MemeCore();
         bytes memory coreInitData = abi.encodeWithSelector(
@@ -58,16 +58,16 @@ contract CalculateInitialBuyTest is Test {
 
     function testCalculateInitialBuyETH() public view {
         // Test case 1: 0% should return 0
-        (uint256 bnbRequired,uint256 preBuyFee) = core.calculateInitialBuyETH(
+        (uint256 nativeRequired,uint256 preBuyFee) = core.calculateInitialBuyETH(
             800000 ether,  // saleAmount
             1 ether,         // virtualETHReserve
             800000 ether,  // virtualTokenReserve
             0                // 0%
         );
-        assertEq(bnbRequired, 0);
+        assertEq(nativeRequired, 0);
 
         // Test case 2: 10% initial buy
-        (bnbRequired, preBuyFee) = core.calculateInitialBuyETH(
+        (nativeRequired, preBuyFee) = core.calculateInitialBuyETH(
             800000 ether,
             1 ether,
             800000 ether,
@@ -78,19 +78,19 @@ contract CalculateInitialBuyTest is Test {
         // k = 1 ether * 800000 ether = 800000 * 1e36
         // newTokenReserve = (800000 - 80000) ether = 720000 ether
         // newETHReserve = k / newTokenReserve = (800000 * 1e36) / (720000 ether) = 1.111... ether
-        // bnbRequired = 1.111... - 1 = 0.111... ether
+        // nativeRequired = 1.111... - 1 = 0.111... ether
         uint256 k = 1 ether * 800000 ether;
         uint256 newTokenReserve = 720000 ether;
-        uint256 baseBNB = k / newTokenReserve - 1 ether;
+        uint256 baseNative = k / newTokenReserve - 1 ether;
 
         uint256 preBuyFeeRate = core.preBuyFeeRate();
-        uint256 preBuyFeeVal = (baseBNB * preBuyFeeRate) / 10000;
-        uint256 expectedBNB = baseBNB + preBuyFeeVal;
-        assertApproxEqRel(bnbRequired, expectedBNB, 0.001e18); // 0.1% tolerance
+        uint256 preBuyFeeVal = (baseNative * preBuyFeeRate) / 10000;
+        uint256 expectedNative = baseNative + preBuyFeeVal;
+        assertApproxEqRel(nativeRequired, expectedNative, 0.001e18); // 0.1% tolerance
 
         // Test case 3: 50% initial buy
         uint256 virtualETHReserve = 1 ether;
-        (bnbRequired, preBuyFee) = core.calculateInitialBuyETH(
+        (nativeRequired, preBuyFee) = core.calculateInitialBuyETH(
             800000 ether,
             virtualETHReserve,
             800000 ether,
@@ -100,12 +100,12 @@ contract CalculateInitialBuyTest is Test {
         // 50% of 800000 = 400000 tokens
         // newTokenReserve = 400000
         // newETHReserve = 800000 / 400000 = 2
-        // bnbRequired = 2 - 1 = 1
+        // nativeRequired = 2 - 1 = 1
         virtualETHReserve += virtualETHReserve * core.preBuyFeeRate() / 10000;
-        assertEq(bnbRequired, virtualETHReserve);
+        assertEq(nativeRequired, virtualETHReserve);
 
         // Test case 4: 99.9% initial buy
-        (bnbRequired, preBuyFee) = core.calculateInitialBuyETH(
+        (nativeRequired, preBuyFee) = core.calculateInitialBuyETH(
             800000 ether,
             1 ether,
             800000 ether,
@@ -114,17 +114,17 @@ contract CalculateInitialBuyTest is Test {
 
         k = 1 ether * 800000 ether;
         newTokenReserve = (800000 ether * 10) / 10000;
-        baseBNB = k / newTokenReserve - 1 ether;
+        baseNative = k / newTokenReserve - 1 ether;
 
-        preBuyFeeVal = (baseBNB * preBuyFeeRate) / 10000;
-        uint256 expectedTotal = baseBNB + preBuyFeeVal;
+        preBuyFeeVal = (baseNative * preBuyFeeRate) / 10000;
+        uint256 expectedTotal = baseNative + preBuyFeeVal;
 
-        assertEq(bnbRequired, expectedTotal);
+        assertEq(nativeRequired, expectedTotal);
     }
 
     function testCalculateWithDifferentReserves() public view {
         // Test with different virtual reserves
-        (uint256 bnbRequired,uint256 preBuyFee) = core.calculateInitialBuyETH(
+        (uint256 nativeRequired,uint256 preBuyFee) = core.calculateInitialBuyETH(
             1000000 ether,  // saleAmount
             5 ether,          // virtualETHReserve
             1000000 ether,  // virtualTokenReserve
@@ -135,15 +135,15 @@ contract CalculateInitialBuyTest is Test {
         // k = 5 * 1000000 = 5000000
         // newTokenReserve = 750000
         // newETHReserve = 5000000 / 750000 = 6.666...
-        // bnbRequired = 6.666... - 5 = 1.666...
+        // nativeRequired = 6.666... - 5 = 1.666...
         uint256 k = 5 ether * 1000000;
         uint256 newTokenReserve = 750000;
-        uint256 baseBNB = (k * 1e18) / (newTokenReserve * 1e18) - 5 ether;
+        uint256 baseNative = (k * 1e18) / (newTokenReserve * 1e18) - 5 ether;
 
         uint256 preBuyFeeRate = core.preBuyFeeRate();
-        uint256 preBuyFeeVal = (baseBNB * preBuyFeeRate) / 10000;
-        uint256 expectedBNB = baseBNB + preBuyFeeVal;
-        assertApproxEqRel(bnbRequired, expectedBNB, 0.001e18);
+        uint256 preBuyFeeVal = (baseNative * preBuyFeeRate) / 10000;
+        uint256 expectedNative = baseNative + preBuyFeeVal;
+        assertApproxEqRel(nativeRequired, expectedNative, 0.001e18);
     }
 
     function testRevertOnInvalidPercentage() public {
@@ -191,7 +191,7 @@ contract CalculateInitialBuyTest is Test {
         uint256 virtualETHReserve = 1 ether;
         uint256 virtualTokenReserve = 1000000 ether;
 
-        (uint256 bnbRequired,uint256 preBuyFee)= core.calculateInitialBuyETH(
+        (uint256 nativeRequired,uint256 preBuyFee)= core.calculateInitialBuyETH(
             saleAmount,
             virtualETHReserve,
             virtualTokenReserve,
@@ -199,20 +199,20 @@ contract CalculateInitialBuyTest is Test {
         );
 
         if (percentageBP == 0) {
-            assertEq(bnbRequired, 0);
+            assertEq(nativeRequired, 0);
         } else {
             // ETH required should be positive
-            assertGt(bnbRequired, 0);
+            assertGt(nativeRequired, 0);
 
-            // Higher percentage should require more BNB
+            // Higher percentage should require more ETH
             if (percentageBP < 9990) {
-                (uint256 higherBNB,uint256 preBuyFeeVal) = core.calculateInitialBuyETH(
+                (uint256 higherNative,uint256 preBuyFeeVal) = core.calculateInitialBuyETH(
                     saleAmount,
                     virtualETHReserve,
                     virtualTokenReserve,
                     percentageBP + 1
                 );
-                assertGt(higherBNB, bnbRequired);
+                assertGt(higherNative, nativeRequired);
             }
         }
     }

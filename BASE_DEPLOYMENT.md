@@ -25,12 +25,12 @@
 | **基础合约** | WETH | `0x4200000000000000000000000000000000000006` | [查看](https://sepolia.basescan.org/address/0x4200000000000000000000000000000000000006) |
 | | UniswapV2Factory | `0x398Cb0460D5cb84a0cA2C3A71E15761d68B7c609` | [查看](https://sepolia.basescan.org/address/0x398Cb0460D5cb84a0cA2C3A71E15761d68B7c609) |
 | | UniswapV2Router02 | `0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870` | [查看](https://sepolia.basescan.org/address/0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870) |
-| **MEMOX 合约** | MemeFactory | `0xB7795c90A2747C30FCE30564e8E879D2166A93a1` | [查看](https://sepolia.basescan.org/address/0xB7795c90A2747C30FCE30564e8E879D2166A93a1) |
-| | MemeHelper | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://sepolia.basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
-| | MemeCore (Proxy) | `0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5` | [查看](https://sepolia.basescan.org/address/0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5) |
-| | MemeCore (Impl) | `0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad` | [查看](https://sepolia.basescan.org/address/0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad) |
-| | MemeVesting (Proxy) | `0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734` | [查看](https://sepolia.basescan.org/address/0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734) |
-| | MemeVesting (Impl) | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://sepolia.basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
+| **MEMOX 合约** | MemeFactory | `0xd0439d10bb5165611e5cd354ba66e364549ea7a0` | [查看](https://sepolia.basescan.org/address/0xd0439d10bb5165611e5cd354ba66e364549ea7a0) |
+| | MemeHelper | `0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35` | [查看](https://sepolia.basescan.org/address/0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35) |
+| | MemeCore (Proxy) | `0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8` | [查看](https://sepolia.basescan.org/address/0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8) |
+| | MemeCore (Impl) | `0x4926f42a6e10d7f8d73dccabc36746e95adaf130` | [查看](https://sepolia.basescan.org/address/0x4926f42a6e10d7f8d73dccabc36746e95adaf130) |
+| | MemeVesting (Proxy) | `0x3d324007a8dd14f403a2e005feac1c88e48887e4` | [查看](https://sepolia.basescan.org/address/0x3d324007a8dd14f403a2e005feac1c88e48887e4) |
+| | MemeVesting (Impl) | `0x531a3a21210579fb1584a397f956d270578e7de9` | [查看](https://sepolia.basescan.org/address/0x531a3a21210579fb1584a397f956d270578e7de9) |
 
 ### Base 主网
 
@@ -39,9 +39,9 @@
 | **基础合约** | WETH | `0x4200000000000000000000000000000000000006` | [查看](https://basescan.org/address/0x4200000000000000000000000000000000000006) |
 | | Uniswap V2 Router | `0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24` | [查看](https://basescan.org/address/0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24) |
 | **MEMOX 合约** | MemeFactory | `0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04` | [查看](https://basescan.org/address/0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04) |
-| | MemeHelper | `0x9d61CDea34373962f3627acad46651806Cd597D0` | [查看](https://basescan.org/address/0x9d61CDea34373962f3627acad46651806Cd597D0) |
+| | MemeHelper | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
 | | MemeCore (Proxy) | `0xCd7974a718F9BF3077827076535dAE52255617A2` | [查看](https://basescan.org/address/0xCd7974a718F9BF3077827076535dAE52255617A2) |
-| | MemeCore (Impl) | `0x93D346A1424a34568C721e04f527E93CAFde9519` | [查看](https://basescan.org/address/0x93D346A1424a34568C721e04f527E93CAFde9519) |
+| | MemeCore (Impl) | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
 | | MemeVesting (Proxy) | `0xb91775F2Fa02607851e05dE4cfC6317b722E4f53` | [查看](https://basescan.org/address/0xb91775F2Fa02607851e05dE4cfC6317b722E4f53) |
 | | MemeVesting (Impl) | `0xF192Eb40877549C82E8d9798E425F18b82097b7C` | [查看](https://basescan.org/address/0xF192Eb40877549C82E8d9798E425F18b82097b7C) |
 
@@ -175,12 +175,12 @@ forge script script/Deploy.s.sol:DeployScript \
 |------|------|----------|
 | **UniswapV2Factory** | `0x398Cb0460D5cb84a0cA2C3A71E15761d68B7c609` | [查看](https://sepolia.basescan.org/address/0x398Cb0460D5cb84a0cA2C3A71E15761d68B7c609) |
 | **UniswapV2Router02** | `0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870` | [查看](https://sepolia.basescan.org/address/0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870) |
-| **MemeFactory** | `0xB7795c90A2747C30FCE30564e8E879D2166A93a1` | [查看](https://sepolia.basescan.org/address/0xB7795c90A2747C30FCE30564e8E879D2166A93a1) |
-| **MemeHelper** | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://sepolia.basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
-| **MemeCore (Proxy)** | `0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5` | [查看](https://sepolia.basescan.org/address/0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5) |
-| **MemeCore (Impl)** | `0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad` | [查看](https://sepolia.basescan.org/address/0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad) |
-| **MemeVesting (Proxy)** | `0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734` | [查看](https://sepolia.basescan.org/address/0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734) |
-| **MemeVesting (Impl)** | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://sepolia.basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
+| **MemeFactory** | `0xd0439d10bb5165611e5cd354ba66e364549ea7a0` | [查看](https://sepolia.basescan.org/address/0xd0439d10bb5165611e5cd354ba66e364549ea7a0) |
+| **MemeHelper** | `0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35` | [查看](https://sepolia.basescan.org/address/0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35) |
+| **MemeCore (Proxy)** | `0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8` | [查看](https://sepolia.basescan.org/address/0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8) |
+| **MemeCore (Impl)** | `0x4926f42a6e10d7f8d73dccabc36746e95adaf130` | [查看](https://sepolia.basescan.org/address/0x4926f42a6e10d7f8d73dccabc36746e95adaf130) |
+| **MemeVesting (Proxy)** | `0x3d324007a8dd14f403a2e005feac1c88e48887e4` | [查看](https://sepolia.basescan.org/address/0x3d324007a8dd14f403a2e005feac1c88e48887e4) |
+| **MemeVesting (Impl)** | `0x531a3a21210579fb1584a397f956d270578e7de9` | [查看](https://sepolia.basescan.org/address/0x531a3a21210579fb1584a397f956d270578e7de9) |
 
 ---
 
@@ -202,9 +202,9 @@ forge script script/Deploy.s.sol:DeployScript \
 |------|------|----------|
 | **Uniswap V2 Router** | `0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24` | [查看](https://basescan.org/address/0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24) |
 | **MemeFactory** | `0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04` | [查看](https://basescan.org/address/0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04) |
-| **MemeHelper** | `0x9d61CDea34373962f3627acad46651806Cd597D0` | [查看](https://basescan.org/address/0x9d61CDea34373962f3627acad46651806Cd597D0) |
+| **MemeHelper** | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
 | **MemeCore (Proxy)** | `0xCd7974a718F9BF3077827076535dAE52255617A2` | [查看](https://basescan.org/address/0xCd7974a718F9BF3077827076535dAE52255617A2) |
-| **MemeCore (Impl)** | `0x93D346A1424a34568C721e04f527E93CAFde9519` | [查看](https://basescan.org/address/0x93D346A1424a34568C721e04f527E93CAFde9519) |
+| **MemeCore (Impl)** | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
 | **MemeVesting (Proxy)** | `0xb91775F2Fa02607851e05dE4cfC6317b722E4f53` | [查看](https://basescan.org/address/0xb91775F2Fa02607851e05dE4cfC6317b722E4f53) |
 | **MemeVesting (Impl)** | `0xF192Eb40877549C82E8d9798E425F18b82097b7C` | [查看](https://basescan.org/address/0xF192Eb40877549C82E8d9798E425F18b82097b7C) |
 

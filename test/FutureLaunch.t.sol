@@ -14,7 +14,7 @@ import "../src/MemeHelper.sol";
 import "../src/interfaces/IMemeCore.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract FutureLaunchTest is Test {
@@ -40,15 +40,15 @@ contract FutureLaunchTest is Test {
     function setUp() public {
         vm.startPrank(deployer);
         
-        // 部署模拟的 WETH 和 PancakeRouter 合约
+        // 部署模拟的 WETH 和 DEXRouter 合约
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
         
         // 部署工厂合约
         factory = new MemeFactory(deployer);
         
         // 部署辅助合约
-        helper = new MemeHelper(deployer, address(router), address(weth));
+        helper = new MemeHelper(deployer, address(router), address(weth), bytes32(0));
         
         // 部署 Core 实现合约
         MemeCore coreImpl = new MemeCore();

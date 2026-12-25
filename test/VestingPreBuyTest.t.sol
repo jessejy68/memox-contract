@@ -26,7 +26,7 @@ import "../src/MemeVesting.sol";
 import "../src/MemeToken.sol";
 import "../src/interfaces/IMemeCore.sol";
 import "../src/interfaces/IMemeVesting.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract VestingPreBuyTest is Test {
@@ -51,10 +51,10 @@ contract VestingPreBuyTest is Test {
 
         vm.startPrank(admin);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
 
         // Deploy contracts
-        helper = new MemeHelper(admin, address(router), address(weth));
+        helper = new MemeHelper(admin, address(router), address(weth), bytes32(0));
         factory = new MemeFactory(admin);
 
         // Deploy Core

@@ -102,7 +102,7 @@ test-margin:
 test-future-launch:
 	forge test --match-contract FutureLaunchTest -vvv
 
-# 计算函数测试 - calculateInitialBuyBNB 准确性
+# 计算函数测试 - calculateInitialBuyETH 准确性
 test-calculate:
 	forge test --match-contract CalculateInitialBuyTest -vvv
 
@@ -115,11 +115,6 @@ test-vanity:
 	forge test --match-contract VanityAddressTest -vvv
 
 # ============ Fork 测试（需要配置 RPC）============
-
-# Sepolia 测试网 fork 测试
-# 需要设置环境变量：export BASE_SEPOLIA_RPC=https://data-seed-prebsc-1-s1.binance.org:8545
-test-fork-base:
-	forge test --match-contract BaseTest -vvv
 
 # Base 测试网 fork 测试
 # 需要设置环境变量：export BASE_SEPOLIA_RPC=<your_base_rpc>
@@ -258,7 +253,7 @@ list-tests:
 	@echo "  - CalculateInitialBuyTest: 计算函数测试"
 	@echo "  - VestingPreBuyTest   : 预购+归属测试"
 	@echo "  - VanityAddressTest   : 靓号地址测试"
-	@echo "  - BaseTest             : BSC Fork测试 (需要RPC)"
+	@echo "  - BaseTest             : Base Fork测试 (需要RPC)"
 	@echo "  - BaseTest          : Base Fork测试 (需要RPC)"
 
 # 格式化代码

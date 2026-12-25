@@ -7,7 +7,7 @@ pragma solidity ^0.8.20;
  * @dev 测试 MEME 发射器的各种费用收取和分配机制
  *
  * 费用类型：
- * - creationFee：代币创建费（固定金额，如 0.01 BNB）
+ * - creationFee：代币创建费（固定金额，如 0.01 ETH）
  * - preBuyFee：预购手续费（初始买入金额的百分比）
  * - tradingFee：交易手续费（买入/卖出金额的百分比）
  *
@@ -28,7 +28,7 @@ import "../src/MemeVesting.sol";
 import "../src/MemeToken.sol";
 import "../src/interfaces/IVestingParams.sol";
 import "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
-import {MockPancakeRouter} from "./mocks/MockPancakeRouter.sol";
+import {MockDEXRouter} from "./mocks/MockDEXRouter.sol";
 import {MockWETH} from "./mocks/MockWETH.sol";
 
 contract ComprehensiveFeeTest is Test {
@@ -48,10 +48,10 @@ contract ComprehensiveFeeTest is Test {
     function setUp() public {
         vm.startPrank(admin);
         MockWETH weth = new MockWETH();
-        MockPancakeRouter router = new MockPancakeRouter(address(weth));
+        MockDEXRouter router = new MockDEXRouter(address(weth));
 
         factory = new MemeFactory(admin);
-        helper = new MemeHelper(admin, address(router), address(weth));
+        helper = new MemeHelper(admin, address(router), address(weth), bytes32(0));
 
         MemeCore coreImpl = new MemeCore();
         bytes memory coreInitData = abi.encodeWithSelector(
@@ -112,16 +112,16 @@ contract ComprehensiveFeeTest is Test {
         });
 
         // Calculate expected amounts
-        (uint256 expectedTokens, uint256 expectedBNB) = calculateExpectedInitialBuy(
+        (uint256 expectedTokens, uint256 expectedNative) = calculateExpectedInitialBuy(
             params.totalSupply,
             params.virtualETHReserve,
             params.virtualTokenReserve,
             initialBuyPercentage
         );
 
-        uint256 preBuyFee = (expectedBNB * core.preBuyFeeRate()) / 10000;
+        uint256 preBuyFee = (expectedNative * core.preBuyFeeRate()) / 10000;
         uint256 creationFee = core.creationFee();
-        uint256 totalExpectedPayment = creationFee + expectedBNB + preBuyFee;
+        uint256 totalExpectedPayment = creationFee + expectedNative + preBuyFee;
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
@@ -161,14 +161,14 @@ contract ComprehensiveFeeTest is Test {
             vestingAllocations: new IVestingParams.VestingAllocation[](0)
         });
 
-        (uint256 expectedTokens, uint256 expectedBNB) = calculateExpectedInitialBuy(
+        (uint256 expectedTokens, uint256 expectedNative) = calculateExpectedInitialBuy(
             params.totalSupply,
             params.virtualETHReserve,
             params.virtualTokenReserve,
             initialBuyPercentage
         );
 
-        uint256 preBuyFee = (expectedBNB * core.preBuyFeeRate()) / 10000;
+        uint256 preBuyFee = (expectedNative * core.preBuyFeeRate()) / 10000;
         uint256 creationFee = core.creationFee();
 
         uint256 platformBalanceBefore = platformFeeReceiver.balance;
@@ -179,7 +179,7 @@ contract ComprehensiveFeeTest is Test {
         bytes memory signature = abi.encodePacked(r, s, v);
 
         vm.prank(creator);
-        core.createToken{value: creationFee + expectedBNB + preBuyFee}(data, signature);
+        core.createToken{value: creationFee + expectedNative + preBuyFee}(data, signature);
 
         uint256 platformBalanceAfter = platformFeeReceiver.balance;
         uint256 platformReceived = platformBalanceAfter - platformBalanceBefore;
@@ -364,14 +364,14 @@ contract ComprehensiveFeeTest is Test {
             vestingAllocations: new IVestingParams.VestingAllocation[](0)
         });
 
-        (uint256 expectedTokens, uint256 expectedBNB) = calculateExpectedInitialBuy(
+        (uint256 expectedTokens, uint256 expectedNative) = calculateExpectedInitialBuy(
             params.totalSupply,
             params.virtualETHReserve,
             params.virtualTokenReserve,
             params.initialBuyPercentage
         );
 
-        uint256 totalPayment = core.creationFee() + expectedBNB; // No preBuyFee
+        uint256 totalPayment = core.creationFee() + expectedNative; // No preBuyFee
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));
@@ -395,12 +395,12 @@ contract ComprehensiveFeeTest is Test {
         uint256 virtualETHReserve,
         uint256 virtualTokenReserve,
         uint256 percentageBP
-    ) internal pure returns (uint256 tokensOut, uint256 bnbRequired) {
+    ) internal pure returns (uint256 tokensOut, uint256 nativeRequired) {
         tokensOut = (saleAmount * percentageBP) / 10000;
         uint256 k = virtualETHReserve * virtualTokenReserve;
         uint256 newTokenReserve = virtualTokenReserve - tokensOut;
         uint256 newETHReserve = k / newTokenReserve;
-        bnbRequired = newETHReserve - virtualETHReserve;
+        nativeRequired = newETHReserve - virtualETHReserve;
     }
 
     function testEdgeCaseInitialBuyPercentages() public {
@@ -432,15 +432,15 @@ contract ComprehensiveFeeTest is Test {
             vestingAllocations: new IVestingParams.VestingAllocation[](0)
         });
 
-        (uint256 expectedTokens, uint256 expectedBNB) = calculateExpectedInitialBuy(
+        (uint256 expectedTokens, uint256 expectedNative) = calculateExpectedInitialBuy(
             params.totalSupply,
             params.virtualETHReserve,
             params.virtualTokenReserve,
             percentage
         );
 
-        uint256 preBuyFee = (expectedBNB * core.preBuyFeeRate()) / 10000;
-        uint256 totalPayment = core.creationFee() + expectedBNB + preBuyFee;
+        uint256 preBuyFee = (expectedNative * core.preBuyFeeRate()) / 10000;
+        uint256 totalPayment = core.creationFee() + expectedNative + preBuyFee;
 
         bytes memory data = abi.encode(params);
         bytes32 messageHash = keccak256(abi.encodePacked(data, block.chainid, address(core)));

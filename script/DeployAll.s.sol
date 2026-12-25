@@ -15,16 +15,16 @@ import {MemeHelper} from "../src/MemeHelper.sol";
 import {MemeVesting} from "../src/MemeVesting.sol";
 
 contract DeployAll is Script {
-    // Sepolia 测试网配置
-    address constant PANCAKE_ROUTER = 0xD99D1c33F9fC3444f8101754aBC46c52416550D1;
-    address constant WETH = 0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd;
+    // Base Sepolia 测试网配置
+    address constant DEX_ROUTER = 0xB032ab6808C8b4af5FA397E1181eAFD9ac1fd870;
+    address constant WETH = 0x4200000000000000000000000000000000000006;
 
     function run() external {
         uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
         address deployer = vm.addr(deployerPrivateKey);
 
         console.log("==============================================");
-        console.log("   MEMOX Sepolia Testnet Deployment");
+        console.log("   MEMOX Base Sepolia Testnet Deployment");
         console.log("==============================================");
         console.log("Deployer:", deployer);
         console.log("ChainId:", block.chainid);
@@ -39,7 +39,7 @@ contract DeployAll is Script {
 
         // 2. 部署 Helper
         console.log("2. Deploying MemeHelper...");
-        MemeHelper helper = new MemeHelper(deployer, PANCAKE_ROUTER, WETH);
+        MemeHelper helper = new MemeHelper(deployer, DEX_ROUTER, WETH, bytes32(0));
         console.log("   MemeHelper deployed at:", address(helper));
 
         // 3. 部署 Core 实现

@@ -13,7 +13,7 @@ pragma solidity ^0.8.0;
  *   "PlatformFeeReceiver": "0x...",// 平台费用接收地址
  *   "MarginReceiver": "0x...",     // 保证金接收地址
  *   "GraduateFeeReceiver": "0x...",// 毕业费用接收地址
- *   "Router": "0x...",             // PancakeSwap Router 地址
+ *   "Router": "0x...",             // DEX Router 地址
  *   "WETH": "0x...",               // WETH 合约地址
  *   "MinLockTime": 86400,          // 最小锁仓时间（秒）
  *   "MemeHelper": "0x...",         // 已部署的 Helper 地址（可选）
@@ -46,11 +46,15 @@ contract DeployConfig is Script {
     address public GraduateFeeReceiver;     // 毕业费用接收地址
 
     // ============ 外部依赖地址 ============
-    address public Router;  // PancakeSwap V2 Router 地址
-    address public WETH;    // WETH（Wrapped BNB）合约地址
+    address public Router;  // DEX V2 Router 地址
+    address public WETH;    // WETH（Wrapped Native）合约地址
 
     // ============ 配置参数 ============
     uint256 public MinLockTime;  // 最小锁仓时间（秒）
+    // DEX Pair init-code hash：
+    // Base 主网 Uniswap V2 = 0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f
+    // DEX V2 / Base Sepolia 自建 fork = 0xd0d4c4cd0848c93cb4fd1f498d7013ee6bfb25783ea21593d5834f5d250ece66
+    bytes32 public PairInitCodeHash;
 
     // ============ 错误定义 ============
     error AddressDoesNotExist(string);  // 必需地址不存在时抛出
@@ -92,6 +96,7 @@ contract DeployConfig is Script {
 
         // 配置参数
         MinLockTime = stdJson.readUint(_json, "$.MinLockTime");
+        PairInitCodeHash = stdJson.readBytes32Or(_json, "$.PairInitCodeHash", bytes32(0));
 
         // 可选地址（已部署合约地址，为 0 表示需要新部署）
         MemeHelper = getAddress("MemeHelper");

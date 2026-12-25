@@ -47,16 +47,14 @@ contract DeployScript is Deployer {
      * @dev 设置项目名称和环境，加载配置文件
      */
     function setUp() public override {
-        // ===== 选择部署网络（取消注释对应行）=====
-        // Base L2 测试网部署
-//        projectName = "base_sepolia/";    // Base Sepolia 测试网
-        projectName = "base/";           // Base 主网
+        // 通过环境变量选择网络/环境，默认 Base 主网 prod：
+        //   PROJECT_NAME=base_sepolia/ ENVIRONMENT=test
+        //   PROJECT_NAME=base/         ENVIRONMENT=prod
+        projectName = vm.envOr("PROJECT_NAME", string("base/"));
+        environment = vm.envOr("ENVIRONMENT", string("prod"));
 
-        // ===== 选择部署环境 =====
-//        environment = "dev";            // 开发环境
-//        environment = "test";           // 测试环境
-//        environment = "pre";            // 预发布环境
-        environment = "prod";           // 生产环境
+        console.log("Deployment project:", projectName);
+        console.log("Deployment environment:", environment);
 
         super.setUp();
 
@@ -148,10 +146,15 @@ contract DeployScript is Deployer {
         MemeHelper helper;
         if (cfg.MemeHelper() == address(0)) {
             // 新部署
-            helper = new MemeHelper(cfg.Admin(), cfg.Router(), cfg.WETH());
+            helper = new MemeHelper(
+                cfg.Admin(),
+                cfg.Router(),
+                cfg.WETH(),
+                cfg.PairInitCodeHash()
+            );
 
             // 验证配置
-            require(helper.PANCAKE_V2_ROUTER() == cfg.Router(), "Router set failed");
+            require(helper.V2_ROUTER() == cfg.Router(), "Router set failed");
             require(helper.WETH() == cfg.WETH(), "WETH set failed");
             console.log("MemeHelper deployed at: %s", address(helper));
         } else {
@@ -292,17 +295,22 @@ contract DeployScript is Deployer {
         address currentCoreProxy = cfg.MemeCore();
         require(currentCoreProxy != address(0), "Core proxy not deployed");
 
+        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        vm.startBroadcast(deployerPrivateKey);
+
         // 部署新实现合约
         MemeCore newImplementation = new MemeCore();
         console.log("New MemeCoreImpl deployed at:", address(newImplementation));
 
         save("MemeCoreImpl", address(newImplementation));
-        
+
         // 执行升级（无额外初始化数据）
         bytes memory initData = "";
         UUPSUpgradeable core = UUPSUpgradeable(payable(currentCoreProxy));
         core.upgradeToAndCall(address(newImplementation), initData);
-        
+
+        vm.stopBroadcast();
+
         console.log("Proxy address:", currentCoreProxy);
     }
 
@@ -314,16 +322,21 @@ contract DeployScript is Deployer {
         address currentVestingProxy = cfg.MemeVesting();
         require(currentVestingProxy != address(0), "Vesting proxy not deployed");
 
+        uint256 deployerPrivateKey = vm.envUint("PRIVATE_KEY");
+        vm.startBroadcast(deployerPrivateKey);
+
         // 部署新实现合约
         MemeVesting newImplementation = new MemeVesting();
         console.log("New MemeVestingImpl deployed at:", address(newImplementation));
 
         save("MemeVestingImpl", address(newImplementation));
-        
+
         // 执行升级
         bytes memory initData = "";
         UUPSUpgradeable vesting = UUPSUpgradeable(payable(currentVestingProxy));
         vesting.upgradeToAndCall(address(newImplementation), initData);
+
+        vm.stopBroadcast();
 
         console.log("Proxy address:", currentVestingProxy);
     }

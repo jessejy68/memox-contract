@@ -276,7 +276,7 @@ abstract contract Deployer is Script {
     /**
      * @notice 获取部署上下文（网络别名）
      * @param chainid 链 ID
-     * @return 网络别名（如 "bnb"、"bnb_test"）
+     * @return 网络别名（如 "base"、"base_sepolia"）
      */
     function _getDeploymentContext (
         uint256 chainid

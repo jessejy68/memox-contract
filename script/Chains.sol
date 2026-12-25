@@ -8,11 +8,11 @@ pragma solidity ^0.8.0;
  *
  * 支持的网络：
  * 主网：
- * - Ethereum (1), BNB Chain (56), Polygon (137), Avalanche (43114)
+ * - Ethereum (1), Polygon (137), Avalanche (43114)
  * - Arbitrum (42161), Optimism (10), Base (8453) 等
  *
  * 测试网：
- * - BSC Testnet (97), Ethereum Sepolia (11155111), Arbitrum Sepolia (421614)
+ * - Ethereum Sepolia (11155111), Arbitrum Sepolia (421614)
  * - Base Sepolia (84532) 等
  *
  * 使用场景：
@@ -60,8 +60,6 @@ contract Chains {
         // ===== 主网 =====
         setChain("ethereum", 1);           // 以太坊主网
         setChain("goerli", 5);             // Goerli 测试网（已弃用）
-        setChain("bnb", 56);               // BNB Chain 主网
-        setChain("opbnb", 204);            // opBNB 主网
         setChain("polygon", 137);          // Polygon 主网
         setChain("polygon_zkevm", 1101);   // Polygon zkEVM 主网
         setChain("avalanche", 43114);      // Avalanche C-Chain
@@ -95,8 +93,6 @@ contract Chains {
         setChain("optimism_sepolia", 11155420);// Optimism Sepolia
         setChain("polygon_zkevm_test", 1442);  // Polygon zkEVM Cardona
         setChain("polygon_test", 80001);       // Polygon Mumbai
-        setChain("opbnb_test", 5611);          // opBNB 测试网
-        setChain("bnb_test", 97);              // BSC 测试网
         setChain("bitmap_test", 686868);       // Bitmap 测试网
         setChain("bsquared_test", 1002);       // B² Network 测试网
     }

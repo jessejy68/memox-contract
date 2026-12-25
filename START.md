@@ -155,7 +155,7 @@ source .env
 | PlatformFeeReceiver | 平台费用接收地址 |
 | MarginReceiver | 保证金接收地址 |
 | GraduateFeeReceiver | 毕业费用接收地址 |
-| Router | PancakeSwap V2 Router 地址（Base Sepolia） |
+| Router | Base Sepolia 测试 DEX Router 地址（Uniswap V2 兼容） |
 | WETH | WETH 合约地址（Base Sepolia 测试网） |
 | MinLockTime | 最小锁仓时间（秒） |
 

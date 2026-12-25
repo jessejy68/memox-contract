@@ -15,22 +15,22 @@ MEMOX 是一个部署在 Base 网络上的去中心化代币发射平台，支�
 | 合约 | 地址 | BaseScan |
 |------|------|----------|
 | **MemeCoreProxy** | `0xCd7974a718F9BF3077827076535dAE52255617A2` | [查看](https://basescan.org/address/0xCd7974a718F9BF3077827076535dAE52255617A2) |
-| **MemeCoreImpl** | `0x93D346A1424a34568C721e04f527E93CAFde9519` | [查看](https://basescan.org/address/0x93D346A1424a34568C721e04f527E93CAFde9519) |
+| **MemeCoreImpl** | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
 | **MemeVestingProxy** | `0xb91775F2Fa02607851e05dE4cfC6317b722E4f53` | [查看](https://basescan.org/address/0xb91775F2Fa02607851e05dE4cfC6317b722E4f53) |
 | **MemeVestingImpl** | `0xF192Eb40877549C82E8d9798E425F18b82097b7C` | [查看](https://basescan.org/address/0xF192Eb40877549C82E8d9798E425F18b82097b7C) |
 | **MemeFactory** | `0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04` | [查看](https://basescan.org/address/0x7E8db7526D7fd6519bDCB374f97Da698cF8b8a04) |
-| **MemeHelper** | `0x9d61CDea34373962f3627acad46651806Cd597D0` | [查看](https://basescan.org/address/0x9d61CDea34373962f3627acad46651806Cd597D0) |
+| **MemeHelper** | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
 
 ## 🔗 Base Sepolia 测试网合约地址
 
 | 合约 | 地址 | BaseScan |
 |------|------|----------|
-| **MemeCoreProxy** | `0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5` | [查看](https://sepolia.basescan.org/address/0x33d84F8F5E7Ea1105Dd8a52d7B1Ceb48b43221C5) |
-| **MemeCoreImpl** | `0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad` | [查看](https://sepolia.basescan.org/address/0xB29F30C9a5d18B4E6A89198894B23cF06eCEdCad) |
-| **MemeVestingProxy** | `0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734` | [查看](https://sepolia.basescan.org/address/0x96257F2bc8BC9E7c374eAb73766a5aA31fe80734) |
-| **MemeVestingImpl** | `0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8` | [查看](https://sepolia.basescan.org/address/0x395F4fcA2cA8E7C4bc3eb00b170e1a641ccaEDd8) |
-| **MemeFactory** | `0xB7795c90A2747C30FCE30564e8E879D2166A93a1` | [查看](https://sepolia.basescan.org/address/0xB7795c90A2747C30FCE30564e8E879D2166A93a1) |
-| **MemeHelper** | `0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4` | [查看](https://sepolia.basescan.org/address/0xF0021d9d51580dFA3994Fcf013ca38D8720A87c4) |
+| **MemeCoreProxy** | `0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8` | [查看](https://sepolia.basescan.org/address/0xcc1d7cd0e226144de03a437b08d6dab74d8fcfc8) |
+| **MemeCoreImpl** | `0x4926f42a6e10d7f8d73dccabc36746e95adaf130` | [查看](https://sepolia.basescan.org/address/0x4926f42a6e10d7f8d73dccabc36746e95adaf130) |
+| **MemeVestingProxy** | `0x3d324007a8dd14f403a2e005feac1c88e48887e4` | [查看](https://sepolia.basescan.org/address/0x3d324007a8dd14f403a2e005feac1c88e48887e4) |
+| **MemeVestingImpl** | `0x531a3a21210579fb1584a397f956d270578e7de9` | [查看](https://sepolia.basescan.org/address/0x531a3a21210579fb1584a397f956d270578e7de9) |
+| **MemeFactory** | `0xd0439d10bb5165611e5cd354ba66e364549ea7a0` | [查看](https://sepolia.basescan.org/address/0xd0439d10bb5165611e5cd354ba66e364549ea7a0) |
+| **MemeHelper** | `0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35` | [查看](https://sepolia.basescan.org/address/0x40fCF44f1BAc17b1bD7f08aF11DAa48c0b177b35) |
 
 ### 基础合约
 

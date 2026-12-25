@@ -8,7 +8,7 @@ import "./uniswap-v2/UniswapV2Router02.sol";
 /**
  * @title DeployUniswapV2
  * @notice 部署简化的 Uniswap V2 Factory 和 Router 到 Base Sepolia
- * @dev 部署的合约兼容 PancakeSwap V2 接口
+ * @dev 部署的合约兼容 DEX V2 接口
  */
 contract DeployUniswapV2 is Script {
     // Base Sepolia WETH 地址

@@ -9,8 +9,9 @@
   "MinLockTime": 86400,
   "MemeHelper": "",
   "MemeFactory": "",
-  "MemeCore": "",
+  "MemeCore": "0xCd7974a718F9BF3077827076535dAE52255617A2",
   "MemeVesting": "",
   "MemeCoreImpl": "",
-  "MemeVestingImpl": ""
+  "MemeVestingImpl": "",
+  "PairInitCodeHash": "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f"
 }

@@ -17,7 +17,7 @@ import {IPancakePair} from "./interfaces/IPancakePair.sol";
  * 
  * ============ 合约职责 ============
  * 1. 联合曲线的数学计算
- * 2. PancakeSwap V2 流动性操作
+ * 2. DEX V2 流动性操作
  * 3. 交易对地址预测
  * 
  * ============ 恒定乘积公式详解 ============
@@ -91,11 +91,11 @@ contract MemeHelper is IMemeHelper, AccessControl {
     // ============ 不可变变量 ============
 
     /**
-     * @notice PancakeSwap V2 路由合约地址
+     * @notice DEX V2 路由合约地址
      * @dev 用于添加流动性操作
      * Sepolia 主网：0x10ED43C718714eb63d5aA57B78B54704E256024E
      */
-    address public immutable PANCAKE_V2_ROUTER;
+    address public immutable V2_ROUTER;
 
     /**
      * @notice WETH 合约地址
@@ -104,27 +104,42 @@ contract MemeHelper is IMemeHelper, AccessControl {
      */
     address public immutable WETH;
 
+    /**
+     * @notice DEX 交易对（Uniswap V2 风格 Pair）的 init-code hash
+     * @dev 不同 DEX / 链的 Pair 字节码不同：
+     * - PancakeSwap V2（BSC / Base Sepolia 自建 fork）：0xd0d4c4...
+     * - Uniswap V2（Base 主网）：0x96e8ac...
+     * 传 bytes32(0) 时回退为 Pancake V2 默认值（兼容旧部署/测试）。
+     */
+    bytes32 public immutable PAIR_INIT_CODE_HASH;
+
     // ============ 构造函数 ============
+
+    bytes32 private constant DEFAULT_PAIR_INIT_CODE_HASH =
+        0xd0d4c4cd0848c93cb4fd1f498d7013ee6bfb25783ea21593d5834f5d250ece66;
 
     /**
      * @notice 初始化助手合约
      * @param _admin 管理员地址
-     * @param _router PancakeSwap V2 路由地址
+     * @param _router DEX V2 路由地址
      * @param _weth WETH 合约地址
+     * @param _pairInitCodeHash DEX Pair init-code hash（0 表示使用 Pancake V2 默认值）
      */
-    constructor(address _admin, address _router, address _weth) {
+    constructor(address _admin, address _router, address _weth, bytes32 _pairInitCodeHash) {
         _grantRole(DEFAULT_ADMIN_ROLE, _admin);
         _grantRole(CORE_ROLE, _admin);
         if (_router == address(0)) revert ZeroAddress();
         if (_weth == address(0)) revert ZeroAddress();
-        PANCAKE_V2_ROUTER = _router;
+        V2_ROUTER = _router;
         WETH = _weth;
+        PAIR_INIT_CODE_HASH =
+            _pairInitCodeHash == bytes32(0) ? DEFAULT_PAIR_INIT_CODE_HASH : _pairInitCodeHash;
     }
 
     // ============ DEX 操作函数 ============
 
     /**
-     * @notice 添加 PancakeSwap V2 流动性
+     * @notice 添加 DEX V2 流动性
      * @dev 仅限 CORE_ROLE（MEMECore）调用
      * 
      * @param token 代币地址
@@ -167,10 +182,10 @@ contract MemeHelper is IMemeHelper, AccessControl {
         IERC20(token).safeTransferFrom(msg.sender, address(this), tokenAmount);
         
         // 3. 授权路由
-        IERC20(token).approve(PANCAKE_V2_ROUTER, tokenAmount);
+        IERC20(token).approve(V2_ROUTER, tokenAmount);
 
         // 4. 添加流动性（LP 发送到死地址）
-        (,, liquidity) = IPancakeRouter02(PANCAKE_V2_ROUTER).addLiquidityETH{value: ethAmount}(
+        (,, liquidity) = IPancakeRouter02(V2_ROUTER).addLiquidityETH{value: ethAmount}(
             token,
             tokenAmount,
             tokenAmount * 95 / 100,  // 最小代币数量（5% 滑点）
@@ -198,7 +213,7 @@ contract MemeHelper is IMemeHelper, AccessControl {
      * - INIT_CODE_HASH = 交易对合约的字节码哈希
      */
     function getPairAddress(address token) external view override returns (address pair) {
-        address factory = IPancakeRouter02(PANCAKE_V2_ROUTER).factory();
+        address factory = IPancakeRouter02(V2_ROUTER).factory();
         
         // 尝试获取已存在的交易对
         pair = IPancakeFactory(factory).getPair(token, WETH);
@@ -210,9 +225,8 @@ contract MemeHelper is IMemeHelper, AccessControl {
                 ? (token, WETH)
                 : (WETH, token);
 
-            // PancakeSwap V2 INIT_CODE_HASH (Sepolia Mainnet & Testnet)
-            // 此值为 PancakePair 合约字节码的 keccak256 哈希
-            bytes32 initCodeHash = 0xd0d4c4cd0848c93cb4fd1f498d7013ee6bfb25783ea21593d5834f5d250ece66;
+            // 部署时配置的 DEX Pair init-code hash（Base 主网 Uniswap V2 = 0x96e8ac...）
+            bytes32 initCodeHash = PAIR_INIT_CODE_HASH;
             
             // 尝试从工厂合约获取 INIT_CODE_HASH（某些版本可能不支持）
             try IPancakeFactory(factory).INIT_CODE_HASH() returns (bytes32 hash) {
@@ -257,7 +271,7 @@ contract MemeHelper is IMemeHelper, AccessControl {
         uint256 ethAmount,
         uint256 tokenAmount
     ) external view returns (uint256) {
-        address pair = IPancakeFactory(IPancakeRouter02(PANCAKE_V2_ROUTER).factory()).getPair(token, WETH);
+        address pair = IPancakeFactory(IPancakeRouter02(V2_ROUTER).factory()).getPair(token, WETH);
         
         if (pair == address(0)) {
             // 首次添加流动性

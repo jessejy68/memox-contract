@@ -29,7 +29,7 @@ contract VerifyFeeCalculation is Script {
         // Test parameters (from frontend)
         uint256 totalSupply = 1_000_000_000 * 1e18; // 1,000,000,000 tokens
         uint256 saleAmount = 800_000_000 * 1e18; // 800,000,000 tokens
-        uint256 virtualETHReserve = 8219178082191780000; // ~8.22 BNB
+        uint256 virtualETHReserve = 8219178082191780000; // ~8.22 ETH
         uint256 virtualTokenReserve = 1073972602 * 1e18; // 1,073,972,602 tokens
         uint256 initialBuyPercentage = 1000; // 10% = 1000 BP
         uint256 marginEth = 0;
@@ -82,7 +82,7 @@ contract VerifyFeeCalculation is Script {
         
         console.log("Final Result:");
         console.log("totalPaymentRequired (wei):", totalPaymentRequired);
-        console.log("totalPaymentRequired (BNB):", totalPaymentRequired / 1e18);
+        console.log("totalPaymentRequired (ETH):", totalPaymentRequired / 1e18);
         console.log("");
         
         // Test different msg.value amounts
@@ -99,7 +99,7 @@ contract VerifyFeeCalculation is Script {
             bool passSecondCheck = testValues[i] >= totalPaymentRequired;
             console.log("Test", i);
             console.log("msg.value (wei):", testValues[i]);
-            console.log("msg.value (BNB):", testValues[i] / 1e18);
+            console.log("msg.value (ETH):", testValues[i] / 1e18);
             console.log("Pass line 383:", passFirstCheck);
             console.log("Pass line 430:", passSecondCheck);
             console.log("");
